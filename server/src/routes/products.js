@@ -2,12 +2,17 @@ import { Router } from "express";
 import Product from "../models/Product.js";
 
 const router = Router();
+const escapeRegex = value => String(value).replace(/[.*+?^{}()|[\\]\\]/g, "\\$&");
+
 router.get("/", async (req, res, next) => {
   try {
     const { search = "", category = "" } = req.query;
     const filter = {};
-    if (category && category !== "All") filter.category = category;
-    if (search) filter.$or = [{ title: new RegExp(String(search).replace(/[.*+?^{}()|[\]\\]/g, "\\$&"), "i") }, { brand: new RegExp(String(search), "i") }];
+    if (category && category !== "All") filter.category = String(category);
+    if (search) {
+      const term = new RegExp(escapeRegex(search), "i");
+      filter.$or = [{ title: term }, { brand: term }];
+    }
     const products = await Product.find(filter).sort({ createdAt: -1 }).limit(100);
     res.json({ products });
   } catch (error) { next(error); }
