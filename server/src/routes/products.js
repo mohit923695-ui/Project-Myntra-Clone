@@ -2,7 +2,10 @@ import { Router } from "express";
 import Product from "../models/Product.js";
 
 const router = Router();
-const escapeRegex = value => String(value).replace(/[.*+?^{}()|[\\]\\]/g, "\\$&");
+const escapeRegex = value => {
+  const special = new Set("\\^$.*+?()[]{}|");
+  return [...String(value)].map(char => special.has(char) ? `\\${char}` : char).join("");
+};
 
 router.get("/", async (req, res, next) => {
   try {
