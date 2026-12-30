@@ -17,6 +17,7 @@ const safeUser = user => ({ id: user._id, name: user.name, email: user.email, ro
 
 async function issueSession(user, res) {
   const refreshToken = signRefreshToken(user);
+  user.refreshSessions = user.refreshSessions.filter(session => session.expiresAt > new Date());
   user.refreshSessions.push({ tokenHash: hashRefreshToken(refreshToken), expiresAt: refreshExpiry() });
   await user.save();
   res.cookie(cookieName, refreshToken, cookieOptions());
